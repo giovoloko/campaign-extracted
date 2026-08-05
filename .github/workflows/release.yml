@@ -59,3 +59,4 @@ jobs:
           files: CampaignExtracted-${{ github.ref_name }}-windows.zip
           body_path: release_notes.md
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

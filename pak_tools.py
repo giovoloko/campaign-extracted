@@ -16,6 +16,7 @@ import os
 import re
 import glob
 import subprocess
+import time
 
 from applog import logger, SCRIPT_DIR
 
@@ -124,21 +125,39 @@ def list_paths(paks_dir):
     return entries
 
 
+GET_CHUNK_RETRIES = 3   # total attempts, not extra retries -- see get_chunk
+GET_CHUNK_RETRY_DELAY = 0.25   # seconds, between attempts
+
+
 def get_chunk(paks_dir, chunk_id, out_path, container=None):
     """Extract a single chunk (by the id returned from list_paths) to out_path.
     If container is given, resolves it to that specific .utoc file so retoc
-    doesn't have to check every container in paks_dir to find this chunk."""
+    doesn't have to check every container in paks_dir to find this chunk.
+
+    Retries a few times on failure: a chapter load fires up to EXTRACT_WORKERS
+    (content_source.py) retoc processes at once, all reading the same
+    container -- on a cold OS file cache (first chapter loaded in a fresh
+    process) that concurrent burst can transiently fail for a handful of
+    chunks even though the chunk is genuinely there, which a moment's retry
+    clears up (see get_chunk failed: ... log lines that succeed on retry)."""
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     target = paks_dir
     if container:
         resolved = _container_to_utoc(paks_dir, container)
         if resolved:
             target = resolved
-    result = _run(RETOC_EXE, ['get', target, str(chunk_id), out_path], log_full_on_fail=False)
-    ok = result.returncode == 0 and os.path.isfile(out_path)
-    if not ok:
+
+    for attempt in range(1, GET_CHUNK_RETRIES + 1):
+        result = _run(RETOC_EXE, ['get', target, str(chunk_id), out_path], log_full_on_fail=False)
+        ok = result.returncode == 0 and os.path.isfile(out_path)
+        if ok:
+            if attempt > 1:
+                logger.info(f'get_chunk succeeded on retry {attempt} for id={chunk_id}')
+            return True
+
         logger.debug(
-            f'get_chunk failed: id={chunk_id} container={container} target={target} out={out_path}\n'
+            f'get_chunk failed (attempt {attempt}/{GET_CHUNK_RETRIES}): id={chunk_id} '
+            f'container={container} target={target} out={out_path}\n'
             f'  stderr: {result.stderr[:400]!r}'
         )
         # retoc writes straight to out_path, so a non-zero exit can still
@@ -150,7 +169,10 @@ def get_chunk(paks_dir, chunk_id, out_path, container=None):
                 os.remove(out_path)
             except OSError:
                 pass
-    return ok
+        if attempt < GET_CHUNK_RETRIES:
+            time.sleep(GET_CHUNK_RETRY_DELAY)
+
+    return False
 
 
 # ---------------------------------------------------------------- repak ---
