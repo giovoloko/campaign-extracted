@@ -4,6 +4,8 @@ A small vibecoded Windows desktop app for browsing the mission dialogue/script
 of *Halo: Campaign Evolved* straight out of the game's `.pak` files, and
 playing or exporting the matching voice-over line as a `.wav`.
 
+<img width="1467" height="937" alt="Screenshot 2026-08-05 195915" src="https://github.com/user-attachments/assets/c759168c-d3ba-4cfd-8c57-6730d93d6547" />
+
 It reads the game's files directly and writes nothing back to them --
 read-only, for personal/offline use against files you already own.
 
