@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.1
+
+- Fixed a first-launch bug where a random handful of dialogue lines could
+  come up "not in this language" even when that language's audio existed --
+  a chapter's first load fires off a big burst of extraction requests at
+  once, and on a cold start a few of those could transiently fail. They now
+  retry automatically instead of silently giving up.
+- Reworked the README to focus on what you need to download and run the
+  app; the technical write-up (how the extraction pipeline works, project
+  layout, known limitations) and the from-source instructions moved to the
+  [Wiki](../../wiki).
+
 ## v1.0.0
 
 - First public release.
