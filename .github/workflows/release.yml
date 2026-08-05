@@ -38,12 +38,24 @@ jobs:
     needs: build-windows-exe
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: windows-exe
+
+      - name: Extract this version's CHANGELOG.md section
+        run: |
+          awk -v tag="${{ github.ref_name }}" '
+            $0 == "## " tag { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+          echo "---" >> release_notes.md
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           files: CampaignExtracted-${{ github.ref_name }}-windows.zip
+          body_path: release_notes.md
           generate_release_notes: true
