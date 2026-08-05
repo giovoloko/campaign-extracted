@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build exe
+        run: pyinstaller campaign_extracted.spec
+
+      - name: Zip build output
+        run: Compress-Archive -Path dist/CampaignExtracted/* -DestinationPath CampaignExtracted-${{ github.ref_name }}-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: CampaignExtracted-${{ github.ref_name }}-windows.zip
+
+  release:
+    needs: build-windows-exe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: CampaignExtracted-${{ github.ref_name }}-windows.zip
+          generate_release_notes: true

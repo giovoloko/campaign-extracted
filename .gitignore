@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+
+# Runtime scratch data (wiped on clean exit, see applog.py)
+_cache/
+_media_cache/
+app.log
+
+# Machine-specific: remembers the last-used game install folder
+config.json
+
+# Local game files -- never something to version control
+Paks/
+
+# Proprietary Oodle compression lib -- not ours (or upstream's) to redistribute,
+# and not actually needed for this game's paks. Never commit this back.
+oo2core_9_win64.dll
+
+# Third-party CLI tools (retoc, repak, vgmstream) -- downloaded and
+# checksum-verified on first launch instead of vendored, see tool_fetch.py
+tools/
+
+# PyInstaller build output (built via `pyinstaller campaign_extracted.spec`)
+build/
+dist/
+
+# Claude Code local session state
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
