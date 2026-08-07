@@ -9,6 +9,8 @@ playing or exporting the matching voice-over line as a `.wav`.
 It reads the game's files directly and writes nothing back to them --
 read-only, for personal/offline use against files you already own.
 
+At the moment I've only tried this with the *Steam* version of the game as that's the one I own. Would probably need extra work for the *Microsoft Store* version to work.
+
 ## Dependencies
 
 This app doesn't do any of the actual pak/audio work itself -- it shells out
